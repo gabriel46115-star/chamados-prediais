@@ -178,9 +178,8 @@ class NovoChamadoActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
-                // 1. Converter DTO para RequestBody JSON com a chave "dados"
-                val jsonDados = Gson().toJson(dto)
-                val dadosPart = jsonDados.toRequestBody("application/json; charset=utf-8".toMediaTypeOrNull())
+                // 1. Cada campo vira uma parte de texto do multipart
+                fun texto(valor: String) = valor.toRequestBody("text/plain; charset=utf-8".toMediaTypeOrNull())
 
                 // 2. Converter Uris de imagens em MultipartBody.Part com a chave "anexos"
                 val anexosParts = listaUrisSelecionadas.mapIndexedNotNull { indice, uri ->
@@ -190,7 +189,11 @@ class NovoChamadoActivity : AppCompatActivity() {
                 // 3. Chamada ao endpoint
                 val apiService = RetrofitClient.getApiService(this@NovoChamadoActivity)
                 val response = apiService.criarSolicitacao(
-                    dados = dadosPart,
+                    tipoId = texto(dto.tipoId),
+                    localizacaoProblema = texto(dto.localizacaoProblema),
+                    descricao = texto(dto.descricao),
+                    numeroPatrimonio = dto.numeroPatrimonio?.let { texto(it) },
+                    localId = dto.localId?.let { texto(it) },
                     anexos = if (anexosParts.isNotEmpty()) anexosParts else null
                 )
 
@@ -211,9 +214,7 @@ class NovoChamadoActivity : AppCompatActivity() {
 
     /**
      * Copia a imagem escolhida para o cache e monta a parte do multipart.
-     * - O tipo real (image/jpeg, image/png...) e a extensão vêm do próprio arquivo.
-     * - O índice no nome evita que duas imagens processadas no mesmo milissegundo
-     *   gerem o mesmo arquivo temporário e uma sobrescreva a outra.
+     * O índice no nome evita que duas imagens gerem o mesmo arquivo temporário.
      */
     private fun converterUriParaMultipart(uri: Uri, paramName: String, indice: Int): MultipartBody.Part? {
         return try {

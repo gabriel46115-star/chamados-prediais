@@ -81,7 +81,11 @@ interface ApiService {
     @Multipart
     @POST("api/v1/solicitacoes")
     suspend fun criarSolicitacao(
-        @Part("dados") dados: RequestBody,
+        @Part("tipoId") tipoId: RequestBody,
+        @Part("localizacaoProblema") localizacaoProblema: RequestBody,
+        @Part("descricao") descricao: RequestBody,
+        @Part("numeroPatrimonio") numeroPatrimonio: RequestBody? = null,
+        @Part("localId") localId: RequestBody? = null,
         @Part anexos: List<MultipartBody.Part>? = null
     ): Response<SolicitacaoResponseDTO>
 
